@@ -83,6 +83,16 @@ COPY --chown=10001:10001 plugins/*.jar /opt/jmeter/lib/ext/
 - Apache JMeter, in the version named on the `ARG JMETER_VERSION` line of the `Dockerfile`, verified against its SHA-512 checksum
 - Eclipse Temurin Java 21 runtime on Alpine Linux, in the version named on the `FROM` line
 - JMeter's documentation, examples and Windows scripts are left out
+- FreeMarker, which renders the HTML report, is replaced with a release that fixes a critical vulnerability in the one JMeter ships
+
+Two optional parts of JMeter are left out, because they bundle libraries with critical vulnerabilities that have no fix JMeter can load:
+
+| Left out | Used for |
+|---|---|
+| Apache Tika | `Document (text)` in assertions and extractors, which reads text from PDF and Office responses |
+| Neo4j Java driver and the Bolt sampler | Load tests against Neo4j over Bolt |
+
+A plan that needs them can add them back in its own image, accepting those vulnerabilities.
 
 ## Verify an image
 

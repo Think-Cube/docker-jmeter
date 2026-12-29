@@ -30,9 +30,10 @@ grep -q 'The Apache Software Foundation' <<< "$out"
 out=$(run "$image" java -version < /dev/null 2>&1)
 grep -q 'version "21' <<< "$out"
 
-# Non-GUI run: 2 users x 5 loops.
+# Non-GUI run: 2 users x 5 loops, with the HTML report, which needs the replaced FreeMarker.
 out=$(run -v "$here:/plans:ro" "$image" sh -c \
-  'jmeter -n -t /plans/smoke.jmx -l /tmp/results.jtl -j /tmp/jmeter.log > /dev/null && cat /tmp/results.jtl' < /dev/null)
+  'jmeter -n -t /plans/smoke.jmx -l /tmp/results.jtl -j /tmp/jmeter.log -e -o /tmp/report > /dev/null &&
+   test -s /tmp/report/index.html && test -s /tmp/report/content/js/dashboard.js && cat /tmp/results.jtl' < /dev/null)
 test "$(successes <<< "$out")" = "10"
 
 # Distributed run: a controller drives a jmeter-server over RMI with the image's fixed ports.
