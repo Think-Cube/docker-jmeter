@@ -1,0 +1,9 @@
+# Versions Dependabot does not track; checked weekly by .github/workflows/version-check.yml.
+checks:
+  - name: Apache JMeter
+    file: Dockerfile
+    pattern: 'ARG JMETER_VERSION=(\S+)'
+    source: github-release
+    repository: apache/jmeter
+    tag-prefix: rel/v
+    note: Update JMETER_VERSION and JMETER_SHA512 from the .sha512 file on https://jmeter.apache.org/download_jmeter.cgi, then check that the Java version on the FROM line is still supported.

@@ -1,0 +1,46 @@
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70 AS download
+
+ARG JMETER_VERSION=5.6.3
+ARG JMETER_SHA512=5978a1a35edb5a7d428e270564ff49d2b1b257a65e17a759d259a9283fc17093e522fe46f474a043864aea6910683486340706d745fcdf3db1505fd71e689083
+
+ADD https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz /tmp/jmeter.tgz
+
+# The documentation and Ant extras are two thirds of the archive and unused in a container.
+RUN echo "${JMETER_SHA512}  /tmp/jmeter.tgz" | sha512sum -c - && \
+    mkdir /opt/jmeter && \
+    tar -xzf /tmp/jmeter.tgz -C /opt/jmeter --strip-components=1 && \
+    rm -rf /opt/jmeter/docs /opt/jmeter/printable_docs /opt/jmeter/extras /opt/jmeter/bin/examples && \
+    find /opt/jmeter/bin \( -name '*.bat' -o -name '*.cmd' \) -delete
+
+FROM eclipse-temurin:21-jre-alpine@sha256:5d7689f47d670aca766b9503a70bccc2d73b4eb9221ae8f714ae958313c4ce70
+
+LABEL org.opencontainers.image.title="jmeter" \
+      org.opencontainers.image.description="Apache JMeter on Java 21 for non-GUI and distributed load tests, in a non-root image" \
+      org.opencontainers.image.vendor="Think-Cube" \
+      org.opencontainers.image.authors="contact@thinkcube.dev" \
+      org.opencontainers.image.licenses="MIT"
+
+ENV LANG=C.UTF-8 \
+    JMETER_HOME=/opt/jmeter \
+    PATH=/opt/jmeter/bin:$PATH \
+    HEAP="-XX:MaxRAMPercentage=75.0 -XX:MaxMetaspaceSize=256m"
+
+# The upgrade is what lets the weekly rebuild pick up security patches
+# while the base image stays pinned by digest.
+RUN apk upgrade --no-cache
+
+COPY --from=download /opt/jmeter /opt/jmeter
+COPY user.properties /opt/jmeter/bin/user.properties
+
+RUN addgroup -S -g 10001 app && \
+    adduser -S -D -u 10001 -G app -h /work app && \
+    install -d -o app -g app /work
+
+WORKDIR /work
+
+USER 10001:10001
+
+# 1099: jmeter-server registry, 50000: jmeter-server objects, 60000: results sent back to the controller.
+EXPOSE 1099 50000 60000
+
+CMD ["jmeter", "--version"]
