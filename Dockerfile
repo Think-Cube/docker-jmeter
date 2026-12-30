@@ -55,7 +55,7 @@ WORKDIR /work
 
 USER 10001:10001
 
-# 1099: jmeter-server registry, 50000: jmeter-server objects, 60000: results sent back to the controller.
-EXPOSE 1099 50000 60000
+# 1099: jmeter-server registry, 50000: jmeter-server objects, 60001-60002: results sent back to the controller.
+EXPOSE 1099 50000 60001 60002
 
 CMD ["jmeter", "--version"]
