@@ -61,7 +61,7 @@ The image sets fixed ports in `bin/user.properties`, so that firewalls and netwo
 |---|---|
 | `1099` | `jmeter-server` registry |
 | `50000` | `jmeter-server` objects |
-| `60000` | results sent back to the controller |
+| `60001`, `60002` | results and thread events sent back to the controller, on the two ports after `client.rmi.localport` |
 
 RMI over SSL is turned off, because it needs the same keystore on every process. Keep these ports on a private network, or turn SSL back on with `-Jserver.rmi.ssl.disable=false` and a mounted `rmi_keystore.jks`.
 
